@@ -146,13 +146,58 @@ ReactJS.net provides [HTML extension method](https://github.com/reactjs/React.NE
 * NewsDetailsPage.cs 
 ```cs
 var storeJson = JsonConvert.SerializeObject(objData.ReduxStore);
-objData.ServerRouterWrapper = _renderedArticles.GetNewsDetails(PwaCmsHelper.GetSha256Hash(storeJson), objData.ReduxStore.News.NewsDetailReducer,                              newsDetailReducer.ArticleDetailData.ArticleDetail.ArticleUrl, "root", "ServerRouterWrapper", "News");
+objData.ServerRouterWrapper = PWACMSCacheRepository.GetNewsDetails(PwaCmsHelper.GetSha256Hash(storeJson), objData.ReduxStore.News.NewsDetailReducer, newsDetailReducer.ArticleDetailData.ArticleDetail.ArticleUrl, "root", "ServerRouterWrapper", "News");
 objData.WindowState = storeJson;
 ```
 * PWACMSCacheRepository.cs
 ```cs
-outStr = new HtmlString(_cache.GetFromCache<string>(key, new TimeSpan(0, 0, _minsToCacheCms, 0), () => Convert.ToString(_objPWACmsContents.GetNewsDetails(reducer, url, containerId, componentName, pageName))));
+outStr = new HtmlString(_cache.GetFromCache<string>(key, new TimeSpan(0, 0, _minsToCacheCms, 0), () => Convert.ToString(PWACMSData.GetNewsDetails(reducer, url, containerId, componentName, pageName))));
 ```
 * PWACMSData.cs
+```cs
+public IHtmlString GetNewsDetails(PwaNewsDetailReducer reducer, string url, string containerId, string componentName, string pageName)
+{
+    dynamic props = new ExpandoObject();
+    props.Url = url;
+    props.ArticleDetailData = reducer.ArticleDetailData;
+    props.RelatedModelObject = reducer.RelatedModelObject;
+    props.NewBikesListData = reducer.NewBikesListData;
+    props.ArticleWidgetData = reducer.ArticleWidgetData;
+    renderedHtml = React(componentName, props, containerId: containerId);
+}
+ private IHtmlString React<T>(
+            string componentName,
+            T props,
+            string htmlTag = null,
+            string containerId = null,
+            bool clientOnly = false,
+            bool serverOnly = false,
+            string containerClass = null
+        )
+        {
+            try
+            {
+                dynamic componentProps = props;
+                componentProps.NavigationDrawerData = _reduxStoreFactory.InitializePwaReduxStore().NavigationDrawer;
+                var reactComponent = Environment.CreateComponent(componentName, componentProps, containerId, clientOnly);
+                if (!string.IsNullOrEmpty(htmlTag))
+                {
+                    reactComponent.ContainerTag = htmlTag;
+                }
+                if (!string.IsNullOrEmpty(containerClass))
+                {
+                    reactComponent.ContainerClass = containerClass;
+                }
+                var result = reactComponent.RenderHtml(clientOnly, serverOnly);
+                return new HtmlString(result);
+            }
+            finally
+            {
+                Environment.ReturnEngineToPool();
+            }
+        }
+```
+
+Since we are passing the hash of the requested data (store) as cache key (see NewsDetailsPage.cs), it will get refreshed whenever the data changes and would result in rendering of the component again (and caching it again). The React() in `PWACMSData.cs` is copied from the `ReactJS.net`, [HTML Helper Extensions](https://github.com/reactjs/React.NET/blob/15227160a3eb415c12766d5f03bec2790a375dd9/src/React.Router/HtmlHelperExtensions.cs).
 
 That's it. Hit the page and admire the server-rendered beauty.
