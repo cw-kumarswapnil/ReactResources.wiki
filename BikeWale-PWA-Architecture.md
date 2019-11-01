@@ -97,3 +97,46 @@ If you are not exposing any of the above via *global*, you would probably get th
 ### Redux
 The most important part, we do not have **Redux** server-side. The only purpose Redux serves on the Server side is providing the initial state to the App. This takes some processing and in order to avoid this processing cost, we dropped the idea of using **Redux** Server side. This adds on some complexity to the code. 
 > One thing to keep in mind, we follow the [Container-Component](https://redux.js.org/basics/usage-with-react#presentational-and-container-components) pattern. The Containers are *Redux aware* while Components are not.
+
+This, *Container-Component* pattern and *Redux-Unavailale-Server-Side*, enforces us to use separate App components, namely `App` and `ServerAppComponent`. Let us see the differences between these two:
+* ServerAppComponent.js
+```javascript
+class ServerAppComponent extends React.Component {
+
+    render() {
+        return (
+		  <div>
+			<Navigation/>      
+				<div className="body-content">
+					<Switch>
+	                                    <Route exact path='/m/(news|expert-reviews)/' component={() => (<ArticleListComponent {...this.props.childComponentProps}/>)}/>
+	                                </Switch>
+				</div>
+			<NavigationDrawer {...this.props.childComponentProps}/>
+			<div id="peripheralComponents">			
+			</div>
+			<div className="blackOut-window"></div>
+		  </div>
+		)
+	}
+}
+			
+module.exports = ServerAppComponent
+```
+* Routes.js [Imported by App.js]
+```javascript
+const NewsDetailUC  = lazy(() => import(/* webpackChunkName: "newsBundle" */ '../components/News/NewsDetailContainer'));
+export default function() {
+	return(
+        <Suspense fallback={<div>Loading...</div>}>
+            <Switch>  
+                <Route exact path='/m/news/:basicId(\d+)-:title.html' component={NewsDetailUC} />)} />
+                <Route exact path='/m/expert-reviews/:title-:basicId(\d+).html' component={NewsDetailUC} />)} />
+            </Switch>
+         </Suspense>
+    );
+}
+
+```
+
+We are using `ArticleDetailComponent` in `ServerAppComponent.js` whereas `NewsDetailContainer` in `App.js`. This is same for every route, we have a component and a respective container. The component is used *server-side* while the container is used *client-side*
