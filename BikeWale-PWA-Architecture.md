@@ -154,3 +154,5 @@ objData.WindowState = storeJson;
 outStr = new HtmlString(_cache.GetFromCache<string>(key, new TimeSpan(0, 0, _minsToCacheCms, 0), () => Convert.ToString(_objPWACmsContents.GetNewsDetails(reducer, url, containerId, componentName, pageName))));
 ```
 * PWACMSData.cs
+
+That's it. Hit the page and admire the server-rendered beauty.
