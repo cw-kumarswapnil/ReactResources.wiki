@@ -10,6 +10,7 @@ Server-side rendering allows you to pre-render the initial state of your React c
 *React.Web.Mvc4* will install *React.Core* and *React.Web* as its dependencies, so we do not need to separately install those. Also, make sure to install Microsoft Visual C++ Redistributable for Visual Studio 2017 (required by *Clearscript*). 
 
 ***
+### ReactConfig.cs
 When you will install React.Web.Mvc4, it will add *ReactConfig.cs* file in *App_Start* folder.
 ```cs
 using JavaScriptEngineSwitcher.Core;
@@ -56,6 +57,7 @@ Since, we are using **Webpack** for transpilation, we do not need this option se
 
 So, *ReactConfig.cs* is kind-of bootstrap code which tells *ReactJS.net* to load all the relevant JavaScript files server-side. The JavaScript files of all the components you want to load and all their dependencies should be included here.
 ***
+### Webpack
 Since we are using **Webpack** with ReactJS.NET's server-side rendering, we need to follow certain steps to get it working correctly.
 * create a separate bundle ("entry point") containing only the code required to perform server-side rendering. (Not Compulsory).
 * Any components you would like to render server-side must be exposed globally so that *ReactJS.NET* can access them. This can be done by assigning properties to **global**. Even though **global** is not available in the browser, **Webpack** will add a shim that makes any assigned properties available in the global Javascript scope.
@@ -91,3 +93,7 @@ global.ServerRouterWrapper = ServerRouterWrapper;
 
 If you are not exposing any of the above via *global*, you would probably get the error.
 > [ReactNotInitialisedException: React has not been loaded correctly: missing (React, ReactDOM, ReactDOMServer).Please expose your version of React as global variables named 'React', 'ReactDOM', and 'ReactDOMServer', or enable the 'LoadReact'configuration option to use the built-in version of React.]
+***
+### Redux
+The most important part, we do not have **Redux** server-side. The only purpose Redux serves on the Server side is providing the initial state to the App. This takes some processing and in order to avoid this processing cost, we dropped the idea of using **Redux** Server side. This adds on some complexity to the code. 
+> One thing to keep in mind, we follow the [Container-Component](https://redux.js.org/basics/usage-with-react#presentational-and-container-components) pattern. The Containers are *Redux aware* while Components are not.
