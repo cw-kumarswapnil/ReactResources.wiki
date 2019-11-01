@@ -139,4 +139,18 @@ export default function() {
 
 ```
 
-We are using `ArticleDetailComponent` in `ServerAppComponent.js` whereas `NewsDetailContainer` in `App.js`. This is same for every route, we have a component and a respective container. The component is used *server-side* while the container is used *client-side*. So, next time you create a container out of a component (using [connect](https://react-redux.js.org/api/connect)), make sure it is out of server side execution scope, or else you would get some obscure totally unrelated error which might be hard to figure out quickly.
+We are using `ArticleDetailComponent` in `ServerAppComponent.js` whereas `NewsDetailContainer` in `App.js`. This is same for every route, we have a component and a respective container. The component is used *server-side* while the container is used *client-side*. So, next time you create a container out of a component (using [connect](https://react-redux.js.org/api/connect)), make sure it is out of server side execution scope, or else you would get some obscure, totally unrelated error which might be hard to figure out quickly.
+***
+### The Rendering
+ReactJS.net provides [HTML extension method](https://github.com/reactjs/React.NET/blob/7ed661e4fb4def2d35e3510d1be643ac0aa7006c/src/React.AspNet/HtmlHelperExtensions.cs#L61) which we can use to render components in our `view`. But since rendering requires processing and does not make sense for every request a client initiates, we need to cache the result. For this, we tweaked this method and brought it to our logic layer where we can then cache the result.
+* NewsDetailsPage.cs 
+```cs
+var storeJson = JsonConvert.SerializeObject(objData.ReduxStore);
+objData.ServerRouterWrapper = _renderedArticles.GetNewsDetails(PwaCmsHelper.GetSha256Hash(storeJson), objData.ReduxStore.News.NewsDetailReducer,                              newsDetailReducer.ArticleDetailData.ArticleDetail.ArticleUrl, "root", "ServerRouterWrapper", "News");
+objData.WindowState = storeJson;
+```
+* PWACMSCacheRepository.cs
+```cs
+outStr = new HtmlString(_cache.GetFromCache<string>(key, new TimeSpan(0, 0, _minsToCacheCms, 0), () => Convert.ToString(_objPWACmsContents.GetNewsDetails(reducer, url, containerId, componentName, pageName))));
+```
+* PWACMSData.cs
