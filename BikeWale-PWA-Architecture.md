@@ -54,4 +54,40 @@ Since, we are using **Webpack** for transpilation, we do not need this option se
 * `SetReuseJavaScriptEngines(true)` : Sets whether JavaScript engines should be reused across requests.
 * Via *ReactConfig.js*, we handle the [Registration of JS Engines](https://github.com/Taritsyn/JavaScriptEngineSwitcher/wiki/Registration-of-JS-engines). *ReactJS.net* takes care of their [instantiaton](https://github.com/reactjs/React.NET/blob/master/src/React.Core/JavaScriptEngineFactory.cs#L274).
 
-So, *ReactConfig.js* is kind-of bootstrap code which enables us to use *ReactJS.net* API's for creating React Components Server side. Now, we are ready to use *ReactJS.net* for Server Side Rendering.
+So, *ReactConfig.cs* is kind-of bootstrap code which tells *ReactJS.net* to load all the relevant JavaScript files server-side. The JavaScript files of all the components you want to load and all their dependencies should be included here.
+***
+Since we are using **Webpack** with ReactJS.NET's server-side rendering, we need to follow certain steps to get it working correctly.
+* create a separate bundle ("entry point") containing only the code required to perform server-side rendering. (Not Compulsory).
+* Any components you would like to render server-side must be exposed globally so that *ReactJS.NET* can access them. This can be done by assigning properties to **global**. Even though **global** is not available in the browser, **Webpack** will add a shim that makes any assigned properties available in the global Javascript scope.
+
+Let us see our "entry point" (ServerRouterWrapper.js)
+```javascript
+import React from 'react';
+import ReactDOM from "react-dom";
+import ReactDOMServer from "react-dom/server";
+import {  StaticRouter , Route } from 'react-router-dom';
+import ServerAppComponent from './ServerAppComponent';
+
+class ServerRouterWrapper extends React.Component {
+	
+	render() {
+
+		var url = this.props.Url;
+    return (
+        <StaticRouter location={url}>
+          <ServerAppComponent childComponentProps={this.props}/>
+        </StaticRouter>
+     
+    )
+	}
+}
+
+global.React = React;
+global.ReactDOM = ReactDOM;
+global.ReactDOMServer = ReactDOMServer;
+global.ServerRouterWrapper = ServerRouterWrapper;
+
+```
+
+If you are not exposing any of the above via *global*, you would probably get the error.
+> [ReactNotInitialisedException: React has not been loaded correctly: missing (React, ReactDOM, ReactDOMServer).Please expose your version of React as global variables named 'React', 'ReactDOM', and 'ReactDOMServer', or enable the 'LoadReact'configuration option to use the built-in version of React.]
