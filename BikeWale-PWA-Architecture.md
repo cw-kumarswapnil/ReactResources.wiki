@@ -139,4 +139,4 @@ export default function() {
 
 ```
 
-We are using `ArticleDetailComponent` in `ServerAppComponent.js` whereas `NewsDetailContainer` in `App.js`. This is same for every route, we have a component and a respective container. The component is used *server-side* while the container is used *client-side*
+We are using `ArticleDetailComponent` in `ServerAppComponent.js` whereas `NewsDetailContainer` in `App.js`. This is same for every route, we have a component and a respective container. The component is used *server-side* while the container is used *client-side*. So, next time you create a container out of a component (using [connect](https://react-redux.js.org/api/connect)), make sure it is out of server side execution scope, or else you would get some obscure totally unrelated error which might be hard to figure out quickly.
