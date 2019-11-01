@@ -201,3 +201,5 @@ public IHtmlString GetNewsDetails(PwaNewsDetailReducer reducer, string url, stri
 Since we are passing the hash of the requested data (store) as cache key (see NewsDetailsPage.cs), it will get refreshed whenever the data changes and would result in rendering of the component again (and caching it again). The React() in `PWACMSData.cs` is copied from the `ReactJS.net`, [HTML Helper Extensions](https://github.com/reactjs/React.NET/blob/15227160a3eb415c12766d5f03bec2790a375dd9/src/React.Router/HtmlHelperExtensions.cs).
 
 That's it. Hit the page and admire the server-rendered beauty.
+
+Todo : Flow diagram
