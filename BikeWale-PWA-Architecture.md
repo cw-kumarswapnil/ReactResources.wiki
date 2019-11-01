@@ -1,4 +1,6 @@
 ## Server Side PWA Architecture
+Server-side rendering allows you to pre-render the initial state of your React components server-side. This speeds up initial page loads as users do not need to wait for all the JavaScript to load before seeing the web page. Also, for the time being, the crawlers are not that advanced to be relied upon for SEO when it comes to Javascript. Server side rendering takes care of that *might-impact-seo* concern. 
+
 **Nuget** packages you will need:
 * React.Web.Mvc4
 * JavaScriptEngineSwitcher.Core
@@ -51,4 +53,5 @@ The Code you see above is not the default file, its been modified based on our p
 Since, we are using **Webpack** for transpilation, we do not need this option set as true.
 * `SetReuseJavaScriptEngines(true)` : Sets whether JavaScript engines should be reused across requests.
 * Via *ReactConfig.js*, we handle the [Registration of JS Engines](https://github.com/Taritsyn/JavaScriptEngineSwitcher/wiki/Registration-of-JS-engines). *ReactJS.net* takes care of their [instantiaton](https://github.com/reactjs/React.NET/blob/master/src/React.Core/JavaScriptEngineFactory.cs#L274).
-So, *ReactConfig.js* is kind-of bootstrap code which enables us to use *ReactJS.net* API's for creating React Components Server side.
+
+So, *ReactConfig.js* is kind-of bootstrap code which enables us to use *ReactJS.net* API's for creating React Components Server side. Now, we are ready to use *ReactJS.net* for Server Side Rendering.
